@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Điền Từ GDĐP - Theo Cấp Độ</title>
+    <!-- Tải Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Tải Google Fonts (Inter) -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Tải Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #f0f4ff 0%, #f8fafc 100%);
+        }
+        /* Hiệu ứng input điền từ */
+        .blank-input {
+            transition: all 0.2s ease;
+        }
+        .blank-input:focus {
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+        }
+        /* Hiệu ứng rung nhẹ khi điền sai */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-4px); }
+            75% { transform: translateX(4px); }
+        }
+        .animate-shake {
+            animation: shake 0.3s ease-in-out;
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- Header -->
+    <header class="bg-white/90 backdrop-blur-md border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-4xl mx-auto px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="bg-gradient-to-br from-indigo-600 to-violet-600 text-white p-2.5 rounded-2xl shadow-md">
+                    <i data-lucide="brain-circuit" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <h1 class="font-extrabold text-lg text-slate-900 leading-tight">Chinh Phục GDĐP</h1>
+                    <p class="text-xs text-slate-500 font-medium">Luyện điền từ theo cấp độ kèm icon gợi ý</p>
+                </div>
+            </div>
+
+            <!-- Bộ chọn cấp độ -->
+            <div class="flex bg-slate-100 p-1 rounded-xl border border-slate-200 self-start sm:self-auto">
+                <button onclick="setLevel('easy')" id="btn-easy" class="level-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all bg-white text-emerald-600 shadow-sm">
+                    🌱 Dễ
+                </button>
+                <button onclick="setLevel('medium')" id="btn-medium" class="level-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all text-slate-500 hover:text-slate-800">
+                    🌿 Trung bình
+                </button>
+                <button onclick="setLevel('hard')" id="btn-hard" class="level-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all text-slate-500 hover:text-slate-800">
+                    🔥 Khó
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 max-w-4xl w-full mx-auto px-4 py-6 sm:py-8">
+
+        <!-- Thanh thông tin cấp độ & điều hướng câu -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+            <div id="level-badge" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 self-start">
+                <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                Cấp độ Dễ: Điền từ khóa ngắn (1 - 3 từ)
+            </div>
+
+            <div class="flex items-center gap-2">
+                <span class="text-xs font-semibold text-slate-500">Tiến độ bài:</span>
+                <div class="flex gap-1" id="dots-container">
+                    <!-- Các chấm tiến độ render bằng JS -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Khung câu hỏi chính -->
+        <div class="bg-white rounded-3xl shadow-lg shadow-slate-200/50 border border-slate-200 overflow-hidden">
+            <!-- Tiêu đề mục -->
+            <div class="bg-slate-50 px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+                <div>
+                    <span id="section-cat" class="text-[11px] font-bold uppercase tracking-wider text-indigo-600 block mb-0.5">Phần 1</span>
+                    <h2 id="section-title" class="text-lg sm:text-xl font-bold text-slate-900">1. Ứng xử văn minh nơi công cộng</h2>
+                </div>
+                <span id="section-counter" class="text-xs font-extrabold bg-indigo-100 text-indigo-700 px-3 py-1.5 rounded-full">
+                    1 / 7
+                </span>
+            </div>
+
+            <!-- Danh sách câu điền từ -->
+            <div id="quiz-body" class="p-5 sm:p-8 space-y-5 text-base sm:text-lg leading-[2.4] text-slate-700">
+                <!-- Nội dung render bằng JS -->
+            </div>
+
+            <!-- Thông báo kết quả -->
+            <div id="feedback-box" class="hidden mx-5 sm:mx-8 mb-5 p-4 rounded-2xl text-sm font-semibold flex items-center gap-3"></div>
+
+            <!-- Thanh công cụ bên dưới -->
+            <div class="bg-slate-50 px-5 sm:px-8 py-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <button onclick="checkAnswers()" class="flex items-center gap-2 px-5 py-2.5 bg-indigo-600 text-white rounded-xl font-bold text-sm hover:bg-indigo-700 active:scale-95 transition-all shadow-md shadow-indigo-200">
+                        <i data-lucide="check-circle-2" class="w-4 h-4"></i> Kiểm tra
+                    </button>
+                    <button onclick="showAnswers()" class="flex items-center gap-2 px-4 py-2.5 bg-amber-50 text-amber-700 border border-amber-200 rounded-xl font-bold text-sm hover:bg-amber-100 active:scale-95 transition-all">
+                        <i data-lucide="eye" class="w-4 h-4"></i> Hiện đáp án
+                    </button>
+                    <button onclick="resetCurrent()" class="flex items-center gap-1.5 px-3.5 py-2.5 bg-white text-slate-600 border border-slate-200 rounded-xl font-semibold text-sm hover:bg-slate-100 transition-all" title="Làm lại câu này">
+                        <i data-lucide="rotate-ccw" class="w-4 h-4"></i> Làm lại
+                    </button>
+                </div>
+
+                <div class="flex items-center gap-2 ml-auto">
+                    <button onclick="prevSection()" class="flex items-center gap-1 px-3.5 py-2.5 bg-white border border-slate-200 text-slate-700 rounded-xl font-bold text-sm hover:bg-slate-100 active:scale-95 transition-all">
+                        <i data-lucide="chevron-left" class="w-4 h-4"></i> Trước
+                    </button>
+                    <button onclick="nextSection()" class="flex items-center gap-1 px-4 py-2.5 bg-slate-800 text-white rounded-xl font-bold text-sm hover:bg-slate-900 active:scale-95 transition-all">
+                        Tiếp <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Chú thích nhỏ -->
+        <p class="text-center text-xs text-slate-400 mt-5">
+            💡 <strong>Mẹo nhỏ:</strong> Rê chuột vào (hoặc chạm vào) biểu tượng icon bên cạnh ô trống để xem gợi ý số chữ cái nếu bạn bị bí nhé!
+        </p>
+    </main>
+
+    <script>
+        /**
+         * Dữ liệu 3 cấp độ:
+         * Cú pháp trong chuỗi: {emoji|đáp án}
+         * - emoji: Biểu tượng liên tưởng đặt ngay cạnh ô trống
+         * - đáp án: Cụm từ cần điền
+         */
+        const quizData = [
+            {
+                id: 1,
+                category: "Phần 1",
+                title: "1. Ứng xử văn minh nơi công cộng",
+                levels: {
+                    easy: [
+                        "Giao tiếp {🤝|lịch sự}, lễ phép, sử dụng ngôn ngữ {💬|đúng mực}.",
+                        "Tôn trọng, quan tâm, giúp đỡ {🫂|mọi người} xung quanh.",
+                        "Có ý thức {🚶‍♂️|xếp hàng}, nhường ghế cho người già và trẻ nhỏ, phụ nữ mang thai và {♿|người khuyết tật}.",
+                        "Giữ gìn {🧹|vệ sinh chung}, bỏ rác đúng nơi quy định, không gây ồn ào, {🔇|mất trật tự} nơi công cộng.",
+                        "Giữ gìn, bảo vệ cảnh quan và {🏛️|tài sản công cộng}, chấp hành các {📜|nội quy}, quy định nơi công cộng."
+                    ],
+                    medium: [
+                        "Giao tiếp {🤝|lịch sự, lễ phép}, sử dụng ngôn ngữ {💬|đúng mực}.",
+                        "Tôn trọng, quan tâm, {🫂|giúp đỡ mọi người} xung quanh.",
+                        "Có ý thức xếp hàng, {💺|nhường ghế cho người già} và trẻ nhỏ, {🤰|phụ nữ mang thai} và người khuyết tật.",
+                        "Giữ gìn vệ sinh chung, {🗑️|bỏ rác đúng nơi quy định}, không gây ồn ào, mất trật tự nơi công cộng.",
+                        "Giữ gìn, {🌳|bảo vệ cảnh quan và tài sản công cộng}, chấp hành {📜|các nội quy, quy định} nơi công cộng."
+                    ],
+                    hard: [
+                        "Giao tiếp {🤝|lịch sự, lễ phép, sử dụng ngôn ngữ đúng mực}.",
+                        "{🫂|Tôn trọng, quan tâm, giúp đỡ mọi người xung quanh}.",
+                        "Có ý thức xếp hàng, {💺|nhường ghế cho người già và trẻ nhỏ}, phụ nữ mang thai và người khuyết tật.",
+                        "Giữ gìn vệ sinh chung, bỏ rác đúng nơi quy định, {🔇|không gây ồn ào, mất trật tự nơi công cộng}.",
+                        "Giữ gìn, bảo vệ cảnh quan và tài sản công cộng, {📜|chấp hành các nội quy, quy định nơi công cộng}."
+                    ]
+                }
+            },
+            {
+                id: 2,
+                category: "Phần 2 - Địa hình & Tài nguyên Hà Nội",
+                title: "a) Các loại đất chính",
+                levels: {
+                    easy: [
+                        "Đất {🌊|phù sa}.",
+                        "Đất {⛰️|feralit} (đất {🟥|đỏ vàng})."
+                    ],
+                    medium: [
+                        "{🌊|Đất phù sa}.",
+                        "{⛰️|Đất feralit} ({🟥|đất đỏ vàng})."
+                    ],
+                    hard: [
+                        "Gồm 2 loại đất chính là {🌊|đất phù sa} và {⛰️|đất feralit (đất đỏ vàng)}."
+                    ]
+                }
+            },
+            {
+                id: 3,
+                category: "Phần 2 - Địa hình & Tài nguyên Hà Nội",
+                title: "b) Đặc điểm các loại đất",
+                levels: {
+                    easy: [
+                        "Đất phù sa phân bố chủ yếu ở vùng {🏞️|đồng bằng} và vùng {🌊|ven sông}, đất {✨|màu mỡ}.",
+                        "Đất feralit phân bố chủ yếu ở vùng {⛰️|đồi núi}, thường có màu đỏ vàng, dễ bị {💨|xói mòn} và {🌧️|rửa trôi}."
+                    ],
+                    medium: [
+                        "Đất phù sa phân bố chủ yếu ở {🏞️|vùng đồng bằng và vùng ven sông}, đất màu mỡ.",
+                        "Đất feralit phân bố chủ yếu ở vùng đồi núi, {🟥|thường có màu đỏ vàng}, dễ bị {🌧️|xói mòn và rửa trôi}."
+                    ],
+                    hard: [
+                        "Đất phù sa {🏞️|phân bố chủ yếu ở vùng đồng bằng và vùng ven sông}, đất màu mỡ.",
+                        "Đất feralit phân bố chủ yếu ở vùng đồi núi, {⛰️|thường có màu đỏ vàng, dễ bị xói mòn và rửa trôi}."
+                    ]
+                }
+            },
+            {
+                id: 4,
+                category: "Phần 2c - Ảnh hưởng đến đời sống",
+                title: "c) Thuận lợi đối với đời sống",
+                levels: {
+                    easy: [
+                        "Đất phù sa thuận lợi cho việc trồng {🌾|lúa}, {🥬|rau màu} và cây ăn quả.",
+                        "Đất feralit thích hợp phát triển {🌲|lâm nghiệp}, trồng cây {☕|công nghiệp} và cây ăn quả phù hợp.",
+                        "Tài nguyên đất đa dạng tạo điều kiện phát triển nhiều loại hình {🏭|sản xuất}, xây dựng {🏘️|khu dân cư} và {🛣️|cơ sở hạ tầng}."
+                    ],
+                    medium: [
+                        "Đất phù sa thuận lợi cho việc {🌾|trồng lúa, rau màu} và cây ăn quả.",
+                        "Đất feralit thích hợp {🌲|phát triển lâm nghiệp}, trồng cây công nghiệp và {🍎|cây ăn quả phù hợp}.",
+                        "Tài nguyên đất đa dạng tạo điều kiện phát triển nhiều loại hình sản xuất, {🏗️|xây dựng khu dân cư và cơ sở hạ tầng}."
+                    ],
+                    hard: [
+                        "Đất phù sa {🌾|thuận lợi cho việc trồng lúa, rau màu và cây ăn quả}.",
+                        "Đất feralit {🌲|thích hợp phát triển lâm nghiệp trồng cây công nghiệp và cây ăn quả phù hợp}.",
+                        "Tài nguyên đất đa dạng {🏗️|tạo điều kiện phát triển nhiều loại hình sản xuất, xây dựng khu dân cư và cơ sở hạ tầng}."
+                    ]
+                }
+            },
+            {
+                id: 5,
+                category: "Phần 2c - Ảnh hưởng đến đời sống",
+                title: "c) Khó khăn đối với đời sống",
+                levels: {
+                    easy: [
+                        "Đất ở vùng {🕳️|trũng thấp} dễ bị {🌊|ngập úng}.",
+                        "Đất ở vùng {⛰️|đồi núi} dễ bị xói mòn và {🌧️|rửa trôi}.",
+                        "Quá trình {🏙️|đô thị hóa} làm thu hẹp diện tích đất {🚜|nông nghiệp}.",
+                        "Tài nguyên đất có nguy cơ bị {☣️|ô nhiễm} và {📉|suy thoái}."
+                    ],
+                    medium: [
+                        "Đất ở vùng trũng thấp {🌊|dễ bị ngập úng}.",
+                        "Đất ở vùng đồi núi {🌧️|dễ bị xói mòn và rửa trôi}.",
+                        "Quá trình đô thị hóa làm {🏙️|thu hẹp diện tích đất nông nghiệp}.",
+                        "Tài nguyên đất {☣️|có nguy cơ bị ô nhiễm và suy thoái}."
+                    ],
+                    hard: [
+                        "{🌊|Đất ở vùng trũng thấp dễ bị ngập úng}.",
+                        "{🌧️|Đất ở vùng đồi núi dễ bị xói mòn và rửa trôi}.",
+                        "Quá trình đô thị hóa làm {🏙️|thu hẹp diện tích đất nông nghiệp}.",
+                        "Tài nguyên đất có nguy cơ {☣️|bị ô nhiễm và suy thoái}."
+                    ]
+                }
+            },
+            {
+                id: 6,
+                category: "Phần 2d - Ảnh hưởng đến kinh tế xã hội",
+                title: "d) Thuận lợi đối với kinh tế - xã hội",
+                levels: {
+                    easy: [
+                        "Phát triển {🚜|nông nghiệp} đa dạng: trồng lúa, {🥬|rau màu}.",
+                        "Phát triển {🌲|lâm nghiệp} và trồng cây {☕|công nghiệp}.",
+                        "Tạo điều kiện xây các khu dân cư, {🏙️|đô thị} và {🛣️|cơ sở hạ tầng}."
+                    ],
+                    medium: [
+                        "Phát triển nông nghiệp đa dạng: {🌾|trồng lúa, rau màu}.",
+                        "Phát triển lâm nghiệp và {☕|trồng cây công nghiệp}.",
+                        "Tạo điều kiện xây các {🏙️|khu dân cư, đô thị và cơ sở hạ tầng}."
+                    ],
+                    hard: [
+                        "{🌾|Phát triển nông nghiệp đa dạng: trồng lúa, rau màu}.",
+                        "{🌲|Phát triển lâm nghiệp và trồng cây công nghiệp}.",
+                        "Tạo điều kiện {🏙️|xây các khu dân cư, đô thị và cơ sở hạ tầng}."
+                    ]
+                }
+            },
+            {
+                id: 7,
+                category: "Phần 2d - Ảnh hưởng đến kinh tế xã hội",
+                title: "d) Khó khăn đối với kinh tế - xã hội",
+                levels: {
+                    easy: [
+                        "Đất ở vùng {🕳️|trũng} dễ bị {🌊|ngập úng}.",
+                        "Đất ở đồi núi dễ bị {💨|xói mòn} và {🌧️|rửa trôi}.",
+                        "Diện tích đất nông nghiệp ngày càng {📉|thu hẹp} vì quá trình {🏙️|đô thị hóa}."
+                    ],
+                    medium: [
+                        "Đất ở vùng trũng {🌊|dễ bị ngập úng}.",
+                        "Đất ở đồi núi {🌧️|dễ bị xói mòn và rửa trôi}.",
+                        "Diện tích đất nông nghiệp ngày càng thu hẹp {🏙️|vì quá trình đô thị hóa}."
+                    ],
+                    hard: [
+                        "{🌊|Đất ở vùng trũng dễ bị ngập úng}.",
+                        "{🌧️|Đất ở đồi núi dễ bị xói mòn và rửa trôi}.",
+                        "Diện tích đất nông nghiệp {🏙️|ngày càng thu hẹp vì quá trình đô thị hóa}."
+                    ]
+                }
+            }
+        ];
+
+        // Trạng thái ứng dụng
+        let currentLevel = 'easy'; // 'easy' | 'medium' | 'hard'
+        let currentIdx = 0;
+
+        // Cấu hình hiển thị cấp độ
+        const levelConfig = {
+            easy: {
+                text: "Cấp độ Dễ: Điền từ khóa ngắn (1 - 3 từ)",
+                badgeClass: "bg-emerald-50 text-emerald-700 border-emerald-200",
+                dotClass: "bg-emerald-500",
+                btnClass: "bg-white text-emerald-600 shadow-sm"
+            },
+            medium: {
+                text: "Cấp độ Trung bình: Điền cụm từ dài (3 - 6 từ)",
+                badgeClass: "bg-amber-50 text-amber-700 border-amber-200",
+                dotClass: "bg-amber-500",
+                btnClass: "bg-white text-amber-600 shadow-sm"
+            },
+            hard: {
+                text: "Cấp độ Khó: Điền cả vế câu dài!",
+                badgeClass: "bg-rose-50 text-rose-700 border-rose-200",
+                dotClass: "bg-rose-500",
+                btnClass: "bg-white text-rose-600 shadow-sm"
+            }
+        };
+
+        document.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            renderQuiz();
+        });
+
+        // Chuyển cấp độ
+        function setLevel(level) {
+            currentLevel = level;
+            
+            // Cập nhật giao diện nút cấp độ
+            ['easy', 'medium', 'hard'].forEach(lv => {
+                const btn = document.getElementById(`btn-${lv}`);
+                btn.className = "level-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all text-slate-500 hover:text-slate-800";
+            });
+            const activeBtn = document.getElementById(`btn-${level}`);
+            activeBtn.className = `level-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all ${levelConfig[level].btnClass}`;
+
+            // Cập nhật badge mô tả
+            const badge = document.getElementById('level-badge');
+            badge.className = `inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold border self-start ${levelConfig[level].badgeClass}`;
+            badge.innerHTML = `<span class="w-2 h-2 rounded-full ${levelConfig[level].dotClass}"></span> ${levelConfig[level].text}`;
+
+            renderQuiz();
+        }
+
+        // Render các chấm tiến độ
+        function renderDots() {
+            const container = document.getElementById('dots-container');
+            container.innerHTML = '';
+            quizData.forEach((_, idx) => {
+                const dot = document.createElement('button');
+                dot.onclick = () => { currentIdx = idx; renderQuiz(); };
+                dot.className = `w-2.5 h-2.5 rounded-full transition-all ${idx === currentIdx ? 'bg-indigo-600 w-6' : 'bg-slate-300 hover:bg-slate-400'}`;
+                dot.title = `Câu ${idx + 1}`;
+                container.appendChild(dot);
+            });
+        }
+
+        // Render nội dung câu hỏi điền từ
+        function renderQuiz() {
+            const item = quizData[currentIdx];
+            document.getElementById('section-cat').textContent = item.category;
+            document.getElementById('section-title').textContent = item.title;
+            document.getElementById('section-counter').textContent = `${currentIdx + 1} / ${quizData.length}`;
+            
+            const feedback = document.getElementById('feedback-box');
+            feedback.classList.add('hidden');
+
+            const body = document.getElementById('quiz-body');
+            body.innerHTML = '';
+
+            const sentences = item.levels[currentLevel];
+
+            sentences.forEach((sentence) => {
+                const p = document.createElement('p');
+                p.className = "pl-4 border-l-4 border-indigo-100 py-1 hover:border-indigo-300 transition-colors";
+
+                // Thay thế {emoji|đáp án} thành [icon + input]
+                const parsedHtml = sentence.replace(/\{([^|]+)\|([^}]+)\}/g, (match, emoji, answer) => {
+                    const cleanAnswer = answer.trim();
+                    const wordCount = cleanAnswer.split(/\s+/).length;
+                    // Tính chiều rộng tương đối theo độ dài đáp án
+                    const charLen = cleanAnswer.length;
+                    const widthStyle = currentLevel === 'hard' 
+                        ? `min-width: 180px; width: ${Math.min(Math.max(charLen * 9, 180), 420)}px; max-width: 100%;` 
+                        : `width: ${Math.min(Math.max(charLen * 9.5 + 24, 90), 340)}px; max-width: 100%;`;
+
+                    return `
+                        <span class="inline-flex items-center gap-1.5 mx-1 my-1 align-middle bg-indigo-50/70 px-2 py-0.5 rounded-xl border border-indigo-100">
+                            <span class="text-lg sm:text-xl select-none cursor-help" title="Gợi ý: ${wordCount} từ (${charLen} ký tự)">${emoji}</span>
+                            <input type="text" 
+                                data-answer="${cleanAnswer.toLowerCase()}" 
+                                style="${widthStyle}"
+                                class="blank-input bg-white border-b-2 border-indigo-400 text-indigo-900 font-semibold px-2 py-0.5 rounded-md focus:outline-none focus:border-indigo-600 text-sm sm:text-base placeholder:text-slate-300 placeholder:font-normal" 
+                                placeholder="${wordCount} từ..."
+                                autocomplete="off"
+                            >
+                        </span>
+                    `;
+                });
+
+                p.innerHTML = parsedHtml;
+                body.appendChild(p);
+            });
+
+            renderDots();
+            lucide.createIcons();
+        }
+
+        // Chuẩn hóa chuỗi để so sánh (bỏ dấu câu thừa, khoảng trắng thừa)
+        function normalizeText(str) {
+            return str.toLowerCase()
+                .replace(/[.,;:!?]/g, '')
+                .replace(/\s+/g, ' ')
+                .trim();
+        }
+
+        // Kiểm tra đáp án
+        function checkAnswers() {
+            const inputs = document.querySelectorAll('.blank-input');
+            let correctCount = 0;
+
+            inputs.forEach(input => {
+                const userVal = normalizeText(input.value);
+                const expectedVal = normalizeText(input.getAttribute('data-answer'));
+
+                input.classList.remove(
+                    'border-emerald-500', 'bg-emerald-50', 'text-emerald-800',
+                    'border-rose-500', 'bg-rose-50', 'text-rose-800', 'animate-shake',
+                    'border-indigo-400', 'bg-white', 'text-indigo-900'
+                );
+
+                if (userVal === expectedVal && userVal !== '') {
+                    input.classList.add('border-emerald-500', 'bg-emerald-50', 'text-emerald-800');
+                    correctCount++;
+                } else {
+                    input.classList.add('border-rose-500', 'bg-rose-50', 'text-rose-800', 'animate-shake');
+                    // Xóa class rung để có thể rung lại lần sau
+                    setTimeout(() => input.classList.remove('animate-shake'), 350);
+                }
+            });
+
+            const feedback = document.getElementById('feedback-box');
+            feedback.classList.remove('hidden', 'bg-emerald-50', 'text-emerald-800', 'border-emerald-200', 'bg-amber-50', 'text-amber-800', 'border-amber-200');
+            feedback.classList.add('border');
+
+            if (correctCount === inputs.length) {
+                feedback.classList.add('bg-emerald-50', 'text-emerald-800', 'border-emerald-200');
+                feedback.innerHTML = `<i data-lucide="party-popper" class="w-5 h-5 shrink-0"></i> <span>Xuất sắc! Bạn đã điền đúng hết <strong>${correctCount}/${inputs.length}</strong> ô trống. Thử nâng cấp độ khó hơn nhé!</span>`;
+            } else {
+                feedback.classList.add('bg-amber-50', 'text-amber-800', 'border-amber-200');
+                feedback.innerHTML = `<i data-lucide="alert-circle" class="w-5 h-5 shrink-0"></i> <span>Bạn đúng <strong>${correctCount}/${inputs.length}</strong> ô trống. Hãy xem lại các ô màu đỏ hoặc nhấn "Hiện đáp án" để ôn lại.</span>`;
+            }
+            lucide.createIcons();
+        }
+
+        // Hiện đáp án
+        function showAnswers() {
+            const inputs = document.querySelectorAll('.blank-input');
+            inputs.forEach(input => {
+                input.value = input.getAttribute('data-answer');
+                input.classList.remove('border-rose-500', 'bg-rose-50', 'text-rose-800', 'border-indigo-400', 'bg-white', 'text-indigo-900');
+                input.classList.add('border-emerald-500', 'bg-emerald-50', 'text-emerald-800');
+            });
+            const feedback = document.getElementById('feedback-box');
+            feedback.classList.add('hidden');
+        }
+
+        // Làm lại câu hiện tại
+        function resetCurrent() {
+            renderQuiz();
+        }
+
+        // Điều hướng
+        function nextSection() {
+            currentIdx = (currentIdx + 1) % quizData.length;
+            renderQuiz();
+        }
+
+        function prevSection() {
+            currentIdx = (currentIdx - 1 + quizData.length) % quizData.length;
+            renderQuiz();
+        }
+    </script>
+</body>
+</html>
